@@ -1,0 +1,18 @@
+# Never commit proprietary firmware, keys, or binary dumps.
+*.pe
+*.mbn
+*.elf
+*.bin
+*.img
+*.lz4
+*.tar
+*.tar.md5
+*.pit
+# dumps / working artifacts
+fuzzbackup/
+*.dump
+*.raw
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+*.swp
