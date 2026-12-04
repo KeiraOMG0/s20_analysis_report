@@ -72,6 +72,30 @@ own copy of the same firmware can confirm they are looking at the same bytes.
 | `0xbbc4` | `gen_key_for_rpmb` | RPMB key provisioning |
 | `0xbcc0` | `svc_uefi_auth_entry` | service entry |
 
+## PIT (Partition Information Table) — `X1Q_USA_SINGLE.pit`
+
+| Property | Value |
+|---|---|
+| File size | 12 156 bytes |
+| Magic (`+0x00`) | `0x12349876` |
+| Tag (`+0x08`) | `COM_TAR2` / `SM8250` |
+| Partition count (`+0x04`) | 88 |
+| Header size | `0x1c` |
+| Entry stride | `0x84` (132 bytes) |
+| Signature trailer | 512-byte RSA, at file offset `0x2d7c` |
+| C1 index field | each entry `+0x1c` = LUN (values 0–3 in stock) |
+| Entry `+0x24` | partition name (32 bytes) |
+
+### Heimdall fail-open test (C1 gate confirmation)
+
+- Probe: stock PIT, one byte changed — `MODEMST1` entry `+0x1c` LUN `0x00`→`0x08`
+  at file offset `0x38`; stale signature left in place.
+- `heimdall flash --repartition --pit probe.pit --logdump zeros.bin --no-reboot --resume`
+- Device response: `Uploading PIT … ERROR: Failed to confirm end of PIT file
+  transfer! PIT upload failed!`
+- **On-device screen: `SECURE CHECK FAIL : PIT`** — matches the decompiled
+  verifier string exactly. Nothing written; device stayed healthy.
+
 ## Firehose fuzz corpus (live, all cases → device remained ALIVE)
 
 `nop_baseline`, `unterminated_tag`, `huge_attr` (20 000-char value),
